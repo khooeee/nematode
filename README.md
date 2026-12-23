@@ -20,6 +20,7 @@ make TOP=blink load       # switch back to the LED counter
 |------------|-------------------------------------------------|
 | `blink`    | The six LEDs count up in binary                 |
 | `lcd_test` | Eight colour bars on the 4.3" LCD               |
+| `neuron_demo` | One leaky-bucket neuron: one button pours, the other drains; LEDs show the level and flash on a spike; the LCD graphs it |
 
 `load` never touches what's saved on the board. Unplug it and it goes back to whatever was last flashed (Sipeed's factory demo, or one of yours). `flash` replaces that saved design.
 

@@ -45,7 +45,7 @@ Each cell is a leaky-bucket neuron. A synapse adds its count of contacts to its 
 
 - **Hold S1** to touch its nose. It slows and backs up for as long as you hold it. Let go and it makes a sharp U-turn and crawls off a new way.
 - **Crawl into an edge** and it feels the touch itself, so it reverses and wanders off somewhere new.
-- **Hold S2** to let it smell food. It drifts in slow, wide arcs while it smells it.
+- **Hold S2** to let it smell food. After a second it starts backing up and turning every so often, so it stays in one area, much like a real worm that has found food.
 
 The LEDs work as in `worm_brain`: touch, food, AVB, AVA.
 

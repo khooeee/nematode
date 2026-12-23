@@ -4,10 +4,11 @@ The body is 64 two-pixel segments that follow the head's path. Each brain
 step, motor neurons set a speed: a built-in forward crawl, plus B-type motor
 neurons pushing forward and A-type pushing backward. Each time the worm has
 travelled one segment it shifts: forward, a new head segment is laid down
-bent from the last one by a built-in side-to-side wiggle plus a turn that
-the head muscles steer (dorsal one way, ventral the other) with a little
+bent from the last one by a built-in side-to-side wiggle plus a gentle turn
+that the head muscles steer (dorsal one way, ventral the other) with a little
 random drift; backward, the head retraces its own track and the tail extends
-straight. A shift that would put the head off screen doesn't happen. A head
+straight. When a reversal ends the worm makes a sharp turn (like the real
+worm's omega turn) toward the side its head was steering. A shift that would put the head off screen doesn't happen. A head
 near the edge feels touch, which lasts a moment after it leaves.
 
 Positions are in 1/128 of a screen pixel; angles are 8-bit (256 per turn).
@@ -30,6 +31,8 @@ TURN_LEAK = 4               # the turn fades by 1/16 each step
 WIGGLE = 24                 # amplitude of the side-to-side wiggle
 WIGGLE_STEP = 4             # wiggle phase per segment: one wave per body
 MAX_BEND = 8                # largest turn between neighbouring segments
+STEER_MAX = 1               # largest bend the head muscles steer per segment
+OMEGA = 12                  # segments of sharp turn after a reversal ends
 
 SIN = [sine(a) for a in range(256)]
 
@@ -59,6 +62,8 @@ class Body:
         self.lfsr = 0xACE1
         self.wall_timer = 0
         self.wall = False
+        self.omega = 0                # segments of sharp turn left
+        self.omega_left = False
 
     def dir(self, i):
         return self.dirs[(self.base + i) % SEGMENTS]
@@ -69,7 +74,11 @@ class Body:
     def step(self, back, fwd, dorsal, ventral):
         """One brain step's motor spike counts in; moves the body."""
         drive = clamp(CRAWL + fwd * PUSH_FORWARD - back * PUSH_BACKWARD, -255, 255)
+        was_back = self.speed < 0
         self.speed += (drive - self.speed) >> 2
+        if was_back and self.speed >= 0:
+            self.omega = OMEGA
+            self.omega_left = self.turn < 0
 
         noise = (8 if self.lfsr & 2 else -8) if self.lfsr & 1 else 0
         self.lfsr = (self.lfsr >> 1) ^ (0xB400 if self.lfsr & 1 else 0)
@@ -91,7 +100,11 @@ class Body:
 
     def forward(self):
         wiggle = wave(self.phase + WIGGLE_STEP) - wave(self.phase)
-        bend = clamp(wiggle + (self.turn >> 4), -MAX_BEND, MAX_BEND)
+        steer = clamp(self.turn >> 4, -STEER_MAX, STEER_MAX)
+        if self.omega:
+            self.omega -= 1
+            steer = -MAX_BEND if self.omega_left else MAX_BEND
+        bend = clamp(wiggle + steer, -MAX_BEND, MAX_BEND)
         new = (self.dir(0) + bend) & 255
         x = self.x + cos(new) * SEG_LEN
         y = self.y + SIN[new] * SEG_LEN

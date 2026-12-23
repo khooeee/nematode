@@ -1,12 +1,12 @@
 // Step 4: the worm's whole nervous system running on the chip, 50 steps a
 // second. Each of its 302 neurons and 95 body muscles is a dot on the LCD
-// that lights when it fires. Hold button A to touch the worm's nose, button B
-// to let it smell food. LEDs, from the first: touch held, food held, -, -,
-// moving forward (AVB firing), reversing (AVA firing).
+// that lights when it fires. Hold S1 to touch the worm's nose, S2 to let it
+// smell food. LEDs, from the first: touch held, food held, -, -, moving
+// forward (AVB firing), reversing (AVA firing).
 module worm_brain (
     input  wire       clk,  // 27 MHz crystal
-    input  wire       btn_a_n,
-    input  wire       btn_b_n,
+    input  wire       btn_s1_n,
+    input  wire       btn_s2_n,
     output wire [5:0] led,  // active low
     output wire       lcd_clk,
     output wire       lcd_hsync,
@@ -28,8 +28,8 @@ module worm_brain (
     always @(posedge pclk) div <= tick ? 18'd0 : div + 1'b1;
 
     wire touch, food;
-    button a (.clk(pclk), .tick(tick), .raw_n(btn_a_n), .held(touch), .pressed());
-    button b (.clk(pclk), .tick(tick), .raw_n(btn_b_n), .held(food),  .pressed());
+    button s1 (.clk(pclk), .tick(tick), .raw_n(btn_s1_n), .held(touch), .pressed());
+    button s2 (.clk(pclk), .tick(tick), .raw_n(btn_s2_n), .held(food),  .pressed());
 
     wire       updated, fired, backward, forward;
     wire [8:0] cell_id;

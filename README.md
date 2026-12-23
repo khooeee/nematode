@@ -20,7 +20,7 @@ make TOP=blink load       # switch back to the LED counter
 |---------------|--------------|
 | `blink`       | The six LEDs count up in binary |
 | `lcd_test`    | Eight colour bars on the 4.3" LCD |
-| `neuron_demo` | One leaky-bucket neuron: button A pours, button B drains; LEDs show the level and flash on a spike; the LCD graphs it |
+| `neuron_demo` | One leaky-bucket neuron: S1 pours, S2 drains; LEDs show the level and flash on a spike; the LCD graphs it |
 | `worm_brain`  | The whole worm nervous system as dots on the LCD (see below) |
 
 `load` never touches what's saved on the board. Unplug it and it goes back to whatever was last flashed (Sipeed's factory demo, or one of yours). `flash` replaces that saved design.
@@ -34,7 +34,7 @@ make TOP=blink load       # switch back to the LED counter
 - **Magenta:** motor neurons
 - **Bottom four rows, orange:** body wall muscles, head on the left (dorsal left, dorsal right, ventral left, ventral right)
 
-Hold **button A** to touch the worm's nose, or **button B** to let it smell food. The first two LEDs show which you're holding. The last two light when the command neurons for moving forward (AVB) and reversing (AVA) fire.
+The buttons are labelled on the board, either side of the USB port. Hold **S1** to touch the worm's nose, or **S2** to let it smell food. One LED shows each button held. Two more light while the command neurons for moving forward (AVB) and reversing (AVA) fire. They stay on briefly after each spike, so frequent firing looks steady. Touch lights all three; food reaches only the sensory and interneurons, so it lights just its own LED.
 
 Each cell is a leaky-bucket neuron. A synapse adds its count of contacts to its target, and synapses from the worm's 26 GABA neurons subtract instead. With no input the brain falls quiet.
 

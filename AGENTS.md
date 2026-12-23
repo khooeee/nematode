@@ -14,3 +14,4 @@ The *C. elegans* connectome as a spiking neural network on a Sipeed Tang Nano 9K
   - `lcd_timing.v` scans the LCD's 480x272 pixels; `pixel_clock.v` makes its 9 MHz clock.
 - `tangnano9k.cst` — board pin map (clock, LEDs, LCD). Pins a design doesn't use are ignored.
 - `Makefile` — build, load, and flash.
+- `README.md` — setup and how to load designs. Add each new design to its table.

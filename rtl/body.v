@@ -1,9 +1,10 @@
 // The worm's body: 64 two-pixel segments that follow the head's path.
 // Each brain step, motor spike counts set a speed (a built-in forward crawl,
 // pushed forward by B-type and backward by A-type motor neurons) and head
-// muscle spikes steer a turn. Every segment's worth of travel the body
+// muscle spikes steer a gentle turn. Every segment's worth of travel the body
 // shifts: forward lays a new head segment, bent by a built-in wiggle plus the
-// turn; backward retraces the track and extends the tail straight. A shift
+// turn; backward retraces the track and extends the tail straight. When a
+// reversal ends it makes a sharp turn toward the side it was steering. A shift
 // that would put the head off screen doesn't happen. A head near the edge
 // feels touch, which lasts a moment after it leaves.
 // Positions are 1/128 pixel; angles 256 per turn. Matches tools/body_model.py.
@@ -28,8 +29,10 @@ module body (
     output reg  signed [9:0]  progress = 0
 );
     localparam signed CRAWL = 128, PUSH_FORWARD = 32, PUSH_BACKWARD = 64;
-    localparam signed STEER = 32, WIGGLE = 24, MAX_BEND = 8;
-    localparam WIGGLE_STEP = 4, WALL_HOLD = 50;
+    localparam signed STEER = 32, WIGGLE = 24, MAX_BEND = 8, STEER_MAX = 1;
+    localparam OMEGA = 12;
+    localparam [7:0] WIGGLE_STEP = 4;
+    localparam WALL_HOLD = 50;
     localparam signed X_END = 480 * 128, Y_END = 272 * 128;
     localparam signed EDGE = 16 * 128;
 
@@ -43,6 +46,8 @@ module body (
 
     reg [15:0] lfsr = 16'hACE1;
     reg [5:0]  wall_timer = 0;
+    reg [4:0]  omega = 0;       // segments of sharp turn left
+    reg        omega_left = 0;
     assign wall = wall_timer != 0;
 
     // Two sine lookups: the wiggle before and after one segment, or the
@@ -65,13 +70,17 @@ module body (
                                          - $signed({1'b0, back}) * PUSH_BACKWARD;
     wire signed [9:0]  drive = drive_raw > 255 ? 10'sd255 : drive_raw < -255 ? -10'sd255 : drive_raw[9:0];
     wire signed [10:0] speed_gap = drive - speed;
+    wire signed [9:0]  new_speed = speed + (speed_gap >>> 2);
     wire signed [7:0]  noise = !lfsr[0] ? 8'sd0 : lfsr[1] ? 8'sd8 : -8'sd8;
     wire signed [15:0] steer = ($signed({1'b0, dorsal}) - $signed({1'b0, ventral})) * STEER;
 
     // BEND: the new head segment's direction.
     wire signed [15:0] wave_next = (s_a * WIGGLE) >>> 7;
     wire signed [15:0] wave_now  = (s_b * WIGGLE) >>> 7;
-    wire signed [15:0] bend_raw  = wave_next - wave_now + (turn >>> 4);
+    wire signed [15:0] steer_raw = turn >>> 4;
+    wire signed [15:0] steer_cap = steer_raw > STEER_MAX ? STEER_MAX : steer_raw < -STEER_MAX ? -STEER_MAX : steer_raw;
+    wire signed [15:0] steer_now = omega == 0 ? steer_cap : omega_left ? -MAX_BEND : MAX_BEND;
+    wire signed [15:0] bend_raw  = wave_next - wave_now + steer_now;
     wire signed [7:0]  bend = bend_raw > MAX_BEND ? MAX_BEND : bend_raw < -MAX_BEND ? -MAX_BEND : bend_raw[7:0];
 
     // AHEAD / BEHIND: where the head would go.
@@ -88,7 +97,11 @@ module body (
         case (state)
             IDLE: if (go) state <= SPEED;
             SPEED: begin
-                speed <= speed + (speed_gap >>> 2);
+                speed <= new_speed;
+                if (speed < 0 && new_speed >= 0) begin
+                    omega      <= OMEGA;
+                    omega_left <= turn < 0;
+                end
                 turn  <= turn + steer + noise - (turn >>> 4);
                 lfsr  <= {1'b0, lfsr[15:1]} ^ (lfsr[0] ? 16'hB400 : 16'h0000);
                 state <= MOVE;
@@ -108,6 +121,7 @@ module body (
                     state <= EDGE_CHECK;
             BEND: begin
                 new_dir <= head_dir + bend;
+                omega   <= omega - (omega != 0);
                 state <= AHEAD;
             end
             AHEAD: begin

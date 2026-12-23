@@ -43,13 +43,13 @@ Each cell is a leaky-bucket neuron. A synapse adds its count of contacts to its 
 
 `worm` gives that brain a body. A pale worm crawls around the dark screen with a wiggle down its length, and a small copy of the dot map glows in the top-left corner.
 
-- **Hold S1** to touch its nose. It slows and backs up for as long as you hold it. Let go and it crawls forward again, often off in a new direction.
+- **Hold S1** to touch its nose. It slows and backs up for as long as you hold it. Let go and it makes a sharp U-turn and crawls off a new way.
 - **Crawl into an edge** and it feels the touch itself, so it reverses and wanders off somewhere new.
-- **Hold S2** to let it smell food. That shows on the map and the LEDs, but barely changes how it crawls yet.
+- **Hold S2** to let it smell food. After a second it starts backing up and turning every so often, so it stays in one area, much like a real worm that has found food.
 
 The LEDs work as in `worm_brain`: touch, food, AVB, AVA.
 
-The brain decides where to go. Its forward and backward motor neurons set the speed and direction, and the head muscles that fire on its back or belly side make it turn. The body adds the rest: a steady crawl, the wiggle, and a little random wander so it doesn't trace the same path forever. The real worm makes its wave in its own nerve cord, but this one is built in to keep the worm moving.
+The brain decides where to go. Its forward and backward motor neurons set the speed and direction, and the head muscles that fire on its back or belly side steer it gently. The body adds the rest: a steady crawl, the wiggle, a little random wander so it doesn't trace the same path forever, and a sharp U-turn each time it stops backing up. That U-turn is the real worm's "omega turn", which this simple brain doesn't produce by itself. The real worm makes its wave in its own nerve cord, but this one is built in to keep the worm moving.
 
 ## Load someone else's design
 

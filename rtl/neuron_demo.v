@@ -1,10 +1,10 @@
-// Step 3: one leaky-bucket neuron. One button pours a spike in, the other
-// drains some out. Five LEDs show the level, the sixth flashes when the
-// neuron fires, and the LCD graphs the level over the last 4.8 seconds.
+// Step 3: one leaky-bucket neuron. S1 pours a spike in, S2 drains some out.
+// Five LEDs show the level, the sixth flashes when the neuron fires, and the
+// LCD graphs the level over the last 4.8 seconds.
 module neuron_demo (
     input  wire       clk,       // 27 MHz crystal
-    input  wire       btn_pour_n,
-    input  wire       btn_drain_n,
+    input  wire       btn_s1_n,
+    input  wire       btn_s2_n,
     output wire [5:0] led,       // active low
     output wire       lcd_clk,
     output wire       lcd_hsync,
@@ -28,8 +28,8 @@ module neuron_demo (
     always @(posedge pclk) div <= tick ? 17'd0 : div + 1'b1;
 
     wire pour, drain;
-    button pour_button  (.clk(pclk), .tick(tick), .raw_n(btn_pour_n),  .pressed(pour));
-    button drain_button (.clk(pclk), .tick(tick), .raw_n(btn_drain_n), .pressed(drain));
+    button pour_button  (.clk(pclk), .tick(tick), .raw_n(btn_s1_n), .held(), .pressed(pour));
+    button drain_button (.clk(pclk), .tick(tick), .raw_n(btn_s2_n), .held(), .pressed(drain));
 
     // The neuron. With a 1/128 leak per step the level halves in about
     // 0.9 s, so three quick presses fire it and three slow ones don't.

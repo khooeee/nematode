@@ -16,7 +16,7 @@ module brain_tb;
     brain dut (
         .clk(clk), .step(step), .touch(touch), .food(food), .busy(busy),
         .updated(updated), .cell_id(cell_id), .fired(fired), .glow(glow),
-        .backward(backward), .forward(forward)
+        .role(), .backward(backward), .forward(forward)
     );
 
     // Per step: how many cells fire, then which. Written by the model.

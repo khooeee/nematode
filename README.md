@@ -22,6 +22,7 @@ make TOP=blink load       # switch back to the LED counter
 | `lcd_test`    | Eight colour bars on the 4.3" LCD |
 | `neuron_demo` | One leaky-bucket neuron: S1 pours, S2 drains; LEDs show the level and flash on a spike; the LCD graphs it |
 | `worm_brain`  | The whole worm nervous system as dots on the LCD (see below) |
+| `worm`        | The worm crawling around the LCD, steered by its brain (see below) |
 
 `load` never touches what's saved on the board. Unplug it and it goes back to whatever was last flashed (Sipeed's factory demo, or one of yours). `flash` replaces that saved design.
 
@@ -37,6 +38,18 @@ make TOP=blink load       # switch back to the LED counter
 The buttons are labelled on the board, either side of the USB port. Hold **S1** to touch the worm's nose, or **S2** to let it smell food. One LED shows each button held. Two more light while the command neurons for moving forward (AVB) and reversing (AVA) fire. They stay on briefly after each spike, so frequent firing looks steady. Touch lights all three almost at once. Food takes about a second to reach the command neurons, and then they blink now and then.
 
 Each cell is a leaky-bucket neuron. A synapse adds its count of contacts to its target, and synapses from the worm's 26 GABA neurons subtract instead. With no input the brain falls quiet.
+
+## The worm
+
+`worm` gives that brain a body. A pale worm crawls around the dark screen with a wiggle down its length, and a small copy of the dot map glows in the top-left corner.
+
+- **Hold S1** to touch its nose. It slows and backs up for as long as you hold it. Let go and it crawls forward again, often off in a new direction.
+- **Crawl into an edge** and it feels the touch itself, so it reverses and wanders off somewhere new.
+- **Hold S2** to let it smell food. That shows on the map and the LEDs, but barely changes how it crawls yet.
+
+The LEDs work as in `worm_brain`: touch, food, AVB, AVA.
+
+The brain decides where to go. Its forward and backward motor neurons set the speed and direction, and the head muscles that fire on its back or belly side make it turn. The body adds the rest: a steady crawl, the wiggle, and a little random wander so it doesn't trace the same path forever. The real worm makes its wave in its own nerve cord, but this one is built in to keep the worm moving.
 
 ## Load someone else's design
 

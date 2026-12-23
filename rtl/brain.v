@@ -15,6 +15,7 @@ module brain (
     output reg  [8:0] cell_id = 0,  // ...naming the cell
     output reg        fired = 0,    // ...whether it fired
     output reg  [3:0] glow = 0,     // ...15 just after firing, fading to 0
+    output reg  [2:0] role = 0,     // ...and its role for the body
     output reg        backward = 0, // AVA fired last step: the worm reverses
     output reg        forward = 0   // AVB fired last step: the worm moves forward
 );
@@ -25,7 +26,7 @@ module brain (
     localparam STIMULUS     = 16500;  // fires a stimulated sensor every other step
 
     // Fixed wiring, from tools/build_brain.py.
-    reg [6:0]  info  [0:CELLS-1];  // {forward, backward, food, touch, kind}
+    reg [9:0]  info  [0:CELLS-1];  // {role, forward, backward, food, touch, kind}
     reg [12:0] first [0:CELLS];    // cell i owns synapses first[i]..first[i+1]-1
     reg [15:0] syn   [0:8191];     // {weight: 7-bit signed, target cell}
     // Changing state.
@@ -56,7 +57,7 @@ module brain (
     reg        touch_on = 0, food_on = 0, saw_backward = 0, saw_forward = 0;
 
     // Memory reads arrive one clock after the address.
-    reg [6:0]  info_rd  = 0;
+    reg [9:0]  info_rd  = 0;
     reg [19:0] state_rd = 0;
     reg [15:0] acc_rd   = 0;
     reg [12:0] first_rd = 0;
@@ -115,6 +116,7 @@ module brain (
                 cell_id     <= i;
                 fired    <= fire;
                 glow     <= glow_next;
+                role     <= info_rd[9:7];
                 if (fire) begin
                     queue[fired_count[8:0]] <= i;
                     fired_count  <= fired_count + 1'b1;

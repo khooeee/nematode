@@ -38,7 +38,7 @@ module worm_brain (
     brain worm (
         .clk(pclk), .step(tick), .touch(touch), .food(food), .busy(),
         .updated(updated), .cell_id(cell_id), .fired(fired), .glow(glow),
-        .backward(backward), .forward(forward)
+        .role(), .backward(backward), .forward(forward)
     );
 
     // Hold the direction LEDs for 8 steps so brief firing is visible.
@@ -60,6 +60,6 @@ module worm_brain (
 
     brain_view view (
         .pclk(pclk), .updated(updated), .cell_id(cell_id), .glow(glow),
-        .de(lcd_de), .x(x), .y(y), .r(lcd_r), .g(lcd_g), .b(lcd_b)
+        .de(lcd_de), .x(x), .y(y), .show(), .r(lcd_r), .g(lcd_g), .b(lcd_b)
     );
 endmodule

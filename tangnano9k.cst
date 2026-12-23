@@ -59,8 +59,8 @@ IO_PORT "lcd_b[2]" IO_TYPE=LVCMOS33 DRIVE=24;
 IO_PORT "lcd_b[3]" IO_TYPE=LVCMOS33 DRIVE=24;
 IO_PORT "lcd_b[4]" IO_TYPE=LVCMOS33 DRIVE=24;
 
-// The two push buttons, low while pressed.
-IO_LOC  "btn_pour_n"  3;
-IO_LOC  "btn_drain_n" 4;
-IO_PORT "btn_pour_n"  IO_TYPE=LVCMOS18 PULL_MODE=UP;
-IO_PORT "btn_drain_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+// The two push buttons, A and B, low while pressed.
+IO_LOC  "btn_a_n" 3;
+IO_LOC  "btn_b_n" 4;
+IO_PORT "btn_a_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+IO_PORT "btn_b_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;

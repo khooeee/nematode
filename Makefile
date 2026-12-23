@@ -2,20 +2,26 @@
 #   make            build rtl/$(TOP).v into build/$(TOP).fs
 #   make load       send it to the board (lost on power-off)
 #   make flash      write it to the board's flash (survives power-off)
-#   make test       run every tb/<module>_tb.v against rtl/<module>.v
+#   make test       run every tb/<name>_tb.v (each checks itself)
+#
+# The brain's wiring is generated from data/ by tools/build_brain.py.
 
 TOP    ?= blink
 TOOLS  ?= $(HOME)/oss-cad-suite/bin
 DEVICE := GW1NR-LV9QN88PC6/I5
 FAMILY := GW1N-9C
 BOARD  := tangnano9k
+PYTHON ?= python3
 
 SRC   := $(wildcard rtl/*.v)
 TESTS := $(patsubst tb/%.v,build/%.vvp,$(wildcard tb/*_tb.v))
+BRAIN := build/brain/info.hex
+MODEL := build/brain/expected.hex
+BRAIN_SRC := tools/brain_data.py $(wildcard data/*.csv data/*.json)
 
 all: build/$(TOP).fs
 
-build/$(TOP).json: $(SRC)
+build/$(TOP).json: $(SRC) $(BRAIN)
 	@mkdir -p build
 	$(TOOLS)/yosys -q -p "read_verilog $(SRC); synth_gowin -top $(TOP) -json $@"
 
@@ -35,9 +41,16 @@ flash: build/$(TOP).fs
 test: $(TESTS)
 	@for t in $^; do $(TOOLS)/vvp -n $$t || exit 1; done
 
-build/%_tb.vvp: tb/%_tb.v rtl/%.v
-	@mkdir -p build
-	$(TOOLS)/iverilog -o $@ $^
+build/%_tb.vvp: tb/%_tb.v $(SRC) $(BRAIN) $(MODEL)
+	$(TOOLS)/iverilog -s $*_tb -o $@ $< $(SRC)
+
+# Writes info.hex, first.hex and synapses.hex together.
+$(BRAIN): tools/build_brain.py $(BRAIN_SRC)
+	$(PYTHON) tools/build_brain.py build/brain
+
+$(MODEL): tools/brain_model.py $(BRAIN_SRC)
+	@mkdir -p build/brain
+	$(PYTHON) tools/brain_model.py $@
 
 clean:
 	rm -rf build

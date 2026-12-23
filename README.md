@@ -34,7 +34,7 @@ make TOP=blink load       # switch back to the LED counter
 - **Magenta:** motor neurons
 - **Bottom four rows, orange:** body wall muscles, head on the left (dorsal left, dorsal right, ventral left, ventral right)
 
-The buttons are labelled on the board, either side of the USB port. Hold **S1** to touch the worm's nose, or **S2** to let it smell food. One LED shows each button held. Two more light while the command neurons for moving forward (AVB) and reversing (AVA) fire. They stay on briefly after each spike, so frequent firing looks steady. Touch lights all three; food reaches only the sensory and interneurons, so it lights just its own LED.
+The buttons are labelled on the board, either side of the USB port. Hold **S1** to touch the worm's nose, or **S2** to let it smell food. One LED shows each button held. Two more light while the command neurons for moving forward (AVB) and reversing (AVA) fire. They stay on briefly after each spike, so frequent firing looks steady. Touch lights all three almost at once. Food takes about a second to reach the command neurons, and then they blink now and then.
 
 Each cell is a leaky-bucket neuron. A synapse adds its count of contacts to its target, and synapses from the worm's 26 GABA neurons subtract instead. With no input the brain falls quiet.
 

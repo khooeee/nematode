@@ -6,6 +6,10 @@ motor neurons, each group starting on a new row and sorted by name. Four rows
 of body wall muscles follow (dorsal left, dorsal right, ventral left, ventral
 right), each running head to tail. Other slots are empty.
 
+Each cell also has a role for the body: B-type motor neurons (DB, VB)
+drive forward, A-type (DA, VA) drive backward, and head muscles bend the
+head dorsally or ventrally.
+
 A connection's weight is its synapse count, chemical plus electrical, and
 chemical synapses from GABA neurons count as negative (inhibitory). Only
 neurons send; targets outside the nervous system and body wall are dropped.
@@ -25,6 +29,9 @@ MAX_SYNAPSES = 8192
 WEIGHT_MIN, WEIGHT_MAX = -64, 63  # 7-bit signed in the synapse memory
 
 KIND = {"empty": 0, "sensory": 1, "inter": 2, "motor": 3, "muscle": 4}
+ROLE = {"none": 0, "forward motor": 1, "backward motor": 2,
+        "head dorsal": 3, "head ventral": 4}
+HEAD_MUSCLES = 8  # muscles 1-8 in each quadrant bend the head and neck
 
 # Stimulus and readout neurons, the sets used by earlier connectome robots.
 TOUCH = {"FLPL", "FLPR", "ASHL", "ASHR", "IL1VL", "IL1VR",
@@ -44,10 +51,23 @@ class Brain:
         return self.names.index(name)
 
 
+def role_of(name):
+    """How the body reads a cell: which way it drives, or which way it bends."""
+    if re.fullmatch(r"(DB|VB)\d+", name):
+        return ROLE["forward motor"]
+    if re.fullmatch(r"(DA|VA)\d+", name):
+        return ROLE["backward motor"]
+    m = re.fullmatch(r"([dv])BWM[LR](\d+)", name)
+    if m and int(m[2]) <= HEAD_MUSCLES:
+        return ROLE["head dorsal" if m[1] == "d" else "head ventral"]
+    return ROLE["none"]
+
+
 def info_bits(kind, name):
-    """{forward, backward, food, touch, kind[2:0]}, as the chip reads it."""
+    """{role[2:0], forward, backward, food, touch, kind[2:0]}, as the chip reads it."""
     return (KIND[kind] | (name in TOUCH) << 3 | (name in FOOD) << 4
-            | (name in BACKWARD) << 5 | (name in FORWARD) << 6)
+            | (name in BACKWARD) << 5 | (name in FORWARD) << 6
+            | role_of(name) << 7)
 
 
 def neuron_name(name):
